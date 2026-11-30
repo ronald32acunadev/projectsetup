@@ -37,6 +37,12 @@ Install the skills into every agent you have:
 sh scripts/install_skills.sh
 ```
 
+On Windows, use the PowerShell installer (Windows PowerShell 5.1 or PowerShell 7+); it installs into `%USERPROFILE%` and needs no `sh`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_skills.ps1
+```
+
 Then, in any project, invoke the skill you need. The skill you invoke at session start picks the code-delegation flow: `/pumba-projectsetup` for local models first, `/pumba-projectsetup-ai` for hosted models only.
 
 | Skill | What it does |
@@ -59,6 +65,8 @@ The installer writes a small `SKILL.md` per agent that holds this folder's absol
 | `--dry-run` | Prints what would change, prefixed with `[dry-run]`, and changes nothing. |
 | `--uninstall` | Removes only the skill folders this installer created. |
 | `-h`, `--help` | Prints the usage line. |
+
+The PowerShell installer takes `-DryRun`, `-Uninstall`, and `-Help` with the same behavior, uses the same marker, and writes this folder's path with forward slashes (`D:/path/to/projectsetup`).
 
 Rerun it after moving this folder; rule edits need no reinstall. It never overwrites a skill folder it did not create: it reports a `conflict` and exits with code 1.
 
@@ -103,8 +111,9 @@ Rerun it after moving this folder; rule edits need no reinstall. It never overwr
 ├── scripts/
 │   ├── ask_local_llm.py              # Fallback client for local models
 │   ├── configure_ollama_models.sh    # Owner-specific Ollama model-path setup
-│   └── install_skills.sh             # Installs pumba-* skills into every agent
-└── tests/                            # pytest tests for ask_local_llm.py and install_skills.sh
+│   ├── install_skills.sh             # Installs pumba-* skills into every agent
+│   └── install_skills.ps1            # Windows PowerShell version of install_skills.sh
+└── tests/                            # pytest tests for ask_local_llm.py and both installers
 ```
 
 | File | Purpose |
