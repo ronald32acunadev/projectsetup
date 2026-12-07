@@ -34,7 +34,7 @@ There are two ways to use the template. The global skills keep every project poi
 Install the skills into every agent you have:
 
 ```bash
-sh scripts/install_skills.sh
+./scripts/install_skills.sh
 ```
 
 On Windows, use the PowerShell installer (Windows PowerShell 5.1 or PowerShell 7+); it installs into `%USERPROFILE%` and needs no `sh`:
