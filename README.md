@@ -11,7 +11,7 @@ Antigravity · Claude Code · Codex · Cursor · OpenCode
 A reusable project setup template for AI coding agents. It ships one set of agent rules, a backlog-first workflow, local-model code delegation tooling, and a README skill that work the same way in every agent above. You keep one source of truth for how agents plan, branch, and delegate code, instead of a separate configuration per agent and per project.
 
 > [!NOTE]
-> The template has no application runtime, build, lint, or test suite. Projects that reuse it add their own commands.
+> The template has no application runtime, build, or lint. Its only tests cover `scripts/` (`python3 -m pytest tests/ -q -p no:cacheprovider`). Projects that reuse it add their own commands.
 
 ## Contents
 
@@ -37,11 +37,18 @@ Install the skills into every agent you have:
 sh scripts/install_skills.sh
 ```
 
-Then, in any project, invoke the skill you need:
+On Windows, use the PowerShell installer (Windows PowerShell 5.1 or PowerShell 7+); it installs into `%USERPROFILE%` and needs no `sh`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_skills.ps1
+```
+
+Then, in any project, invoke the skill you need. The skill you invoke at session start picks the code-delegation flow: `/pumba-projectsetup` for local models first, `/pumba-projectsetup-ai` for hosted models only.
 
 | Skill | What it does |
 | :--- | :--- |
 | `/pumba-projectsetup` | Reads this folder's `AGENTS.md` and applies all of it for the session: backlogs, branches, story and QA contracts, local-model delegation, and self-learning. Rejected local-model answers add a rule to the central `.agents/local-llm-prompt-rules.md`, shared by all projects. Writes no files into the project. |
+| `/pumba-projectsetup-ai` | Same rules without local models: the model you selected in the agent plans, reviews, and writes the tests, and the lightest model the agent offers, at high reasoning effort, creates and edits source code and scripts. Never calls LM Studio, Ollama, or `ask_local_llm.py`. |
 | `/pumba-update-readme` | Runs the [`update-readme`](.agents/skills/update-readme/SKILL.md) skill on the current project's README. |
 
 The installer writes a small `SKILL.md` per agent that holds this folder's absolute path. It installs only for agents whose config folder exists:
@@ -58,6 +65,8 @@ The installer writes a small `SKILL.md` per agent that holds this folder's absol
 | `--dry-run` | Prints what would change, prefixed with `[dry-run]`, and changes nothing. |
 | `--uninstall` | Removes only the skill folders this installer created. |
 | `-h`, `--help` | Prints the usage line. |
+
+The PowerShell installer takes `-DryRun`, `-Uninstall`, and `-Help` with the same behavior, uses the same marker, and writes this folder's path with forward slashes (`D:/path/to/projectsetup`).
 
 Rerun it after moving this folder; rule edits need no reinstall. It never overwrites a skill folder it did not create: it reports a `conflict` and exits with code 1.
 
@@ -90,6 +99,7 @@ Rerun it after moving this folder; rule edits need no reinstall. It never overwr
 │   ├── rules/AGENTS.md               # Byte-identical copy of AGENTS.md
 │   ├── local-llm-guide.md            # Guide for prompting a 32k-context local model
 │   ├── local-llm-prompt-rules.md     # System message for every local code request
+│   ├── code-generation-instructions.md  # Best practices sent with every code request
 │   ├── global-skills/                # Templates for pumba-* skills, rendered by the installer
 │   └── skills/update-readme/         # README audit/update skill
 ├── .claude/
@@ -98,10 +108,12 @@ Rerun it after moving this folder; rule edits need no reinstall. It never overwr
 │   └── launch.json                   # Claude Code preview server configurations
 ├── .opencode/commands/update-readme.md  # Exposes the skill as /update-readme in OpenCode
 ├── docs/userstories/                 # One backlog per feature
-└── scripts/
-    ├── ask_local_llm.py              # Fallback client for local models
-    ├── configure_ollama_models.sh    # Owner-specific Ollama model-path setup
-    └── install_skills.sh             # Installs pumba-* skills into every agent
+├── scripts/
+│   ├── ask_local_llm.py              # Fallback client for local models
+│   ├── configure_ollama_models.sh    # Owner-specific Ollama model-path setup
+│   ├── install_skills.sh             # Installs pumba-* skills into every agent
+│   └── install_skills.ps1            # Windows PowerShell version of install_skills.sh
+└── tests/                            # pytest tests for ask_local_llm.py and both installers
 ```
 
 | File | Purpose |
@@ -135,8 +147,8 @@ All rules are in [`AGENTS.md`](AGENTS.md). The essentials:
 | Backlog branches | On approval, pending work on a non-protected branch is committed and pushed, then `feature/<feature-name>` is created from it. Protected branches (`main`, `master`, the remote default) never get agent commits. |
 | Execution mode | The user chooses **all stories** (implemented in dependency order without asking again) or **one at a time** (stop for approval after each story). |
 | Story readiness | Each story has an actor, goal, and value; acceptance criteria with IDs such as `US-01 / AC-01`; and a verification method. No invented business rules. |
-| QA evidence | Tests derive from acceptance criteria or regression risks. Observe a failing test before implementing when a deterministic test exists. A story is complete only with observed evidence in its story file. |
-| Roles | A reasoning model plans and reviews. Code is written by a local model first, then a lightweight hosted model; the planner writes code only with explicit user authorization. |
+| QA evidence | Tests derive from acceptance criteria or regression risks. Observe a failing test before implementing when a deterministic test exists. A story is complete only with observed evidence in its story file; a story that changes executable code also needs committed, passing tests for its criteria (docs and config stories use structural or manual checks). |
+| Roles | A reasoning model plans and reviews. Code is created and edited by a local model first, then by the lightest hosted model at high reasoning effort; the planner writes code only with explicit user authorization. |
 | Commits | Conventional Commits, no AI attribution lines. |
 
 ### Workflow per change
@@ -164,13 +176,13 @@ flowchart TD
 
 ## Local-model code delegation
 
-Source code, tests, and scripts are synthesized by a local model. Docs, config, and commit messages are written by the agent. Model names are never hardcoded: the agent uses whichever model is loaded.
+Source code, tests, and scripts, new or edited, are delegated to a local model. Every request carries `.agents/code-generation-instructions.md` and then `.agents/local-llm-prompt-rules.md`. Local models return full files or anchored replacement blocks that the agent applies; a hosted implementer with file tools edits only its allowed files, and the agent reviews the diff. Docs, config, and commit messages are written by the agent. Model names are never hardcoded: the agent uses whichever model is loaded.
 
 ```mermaid
 flowchart LR
     R[Code request] --> S[pumbastudio<br/>LM Studio :1234]
     S -- unreachable or fails --> O[pumbalama<br/>Ollama :11434]
-    O -- unreachable or fails --> H[Lightweight<br/>hosted model]
+    O -- unreachable or fails --> H[Lightest hosted model<br/>high reasoning effort]
     S -. MCP timeout .-> P[scripts/ask_local_llm.py]
     O -. MCP timeout .-> P
 ```
@@ -179,7 +191,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `pumbastudio` | LM Studio | `1234` | `openai_chat` (`mcp__pumbastudio__openai_chat`) |
 | 2 | `pumbalama` | Ollama | `11434` | `chat_completion` (`mcp__pumbalama__chat_completion`) |
-| 3 | Lightweight hosted model | Current client | n/a | Client's own delegation mechanism |
+| 3 | Lightest hosted model, high reasoning effort | Current client | n/a | Client's own delegation mechanism |
 
 ### MCP server setup
 
@@ -207,7 +219,7 @@ flowchart LR
 
 ### Fallback script: `ask_local_llm.py`
 
-Use it when the MCP tool times out or cannot turn reasoning off. It is stdlib-only Python. It puts `.agents/local-llm-prompt-rules.md` in the system message and sends `reasoning_effort: "none"` unless `--think` is passed.
+Use it when the MCP tool times out or cannot turn reasoning off. It is stdlib-only Python. It puts `.agents/code-generation-instructions.md` and then `.agents/local-llm-prompt-rules.md` in the system message, exits with an error if the instructions file is missing, and sends `reasoning_effort: "none"` unless `--think` is passed.
 
 ```bash
 python3 scripts/ask_local_llm.py --user request.md --out answer.md --code-out file.py
@@ -218,7 +230,7 @@ python3 scripts/ask_local_llm.py --user request.md --out answer.md --code-out fi
 | `--user <file>` | User message (the request). Required. | n/a |
 | `--out <file>` | Where the full answer is saved. Required. | n/a |
 | `--code-out <file>` | Saves the first fenced code block of the answer. Exits with code 1 if there is none. | not set |
-| `--system <file>` | Extra system text, placed before the rules file. | not set |
+| `--system <file>` | Extra system text, placed before the instructions and rules files. | not set |
 | `--provider lmstudio\|ollama` | Local server to call. | `lmstudio` |
 | `--think` | Leaves reasoning on (does not send `reasoning_effort: "none"`). | off |
 | `--timeout <seconds>` | Request timeout. | `1800` |
