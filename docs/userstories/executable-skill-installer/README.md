@@ -8,7 +8,7 @@
 
 - Backlog: Approved (2026-12-07).
 - Execution mode: All stories (1 story total).
-- Implementation: In progress.
+- Implementation: Complete.
 
 ## Confirmed facts
 
@@ -30,7 +30,7 @@
 
 **Statement:** As a Linux/macOS user, I want `scripts/install_skills.sh` to be directly executable by path, so that running `./scripts/install_skills.sh` or dragging its path into a terminal works without prefixing `sh`.
 
-**Status:** pending. **Dependencies:** none.
+**Status:** complete. **Dependencies:** none.
 
 | Criterion | Acceptance condition | Verification |
 | --- | --- | --- |
@@ -45,12 +45,13 @@ Tests live in `tests/test_install_skills.py`, run with `pytest tests/ -q -p no:c
 
 | Story / criterion or change-related regression risk | Test file and test name, or reproducible manual procedure | Observed result and evidence |
 | --- | --- | --- |
-| US-01 / AC-01 | `tests/test_install_skills.py` (direct execution + executable bit test, name set at implementation) and `git ls-files -s scripts/install_skills.sh` showing `100755` | Pending |
-| US-01 / AC-02 | `tests/test_install_skills.py` (direct execution from external `cwd`, name set at implementation) | Pending |
-| US-01 / AC-03 | `tests/test_install_skills.py` (direct `--help` and unknown option usage output, name set at implementation) | Pending |
-| US-01 / AC-04 | Structural readback of `README.md`, `.agents/global-skills/pumba-projectsetup/SKILL.md`, and `.agents/global-skills/pumba-projectsetup-ai/SKILL.md` | Pending |
-| Regression: `sh scripts/install_skills.sh` still works | Existing tests in `tests/test_install_skills.py` | Pending |
+| US-01 / AC-01 | `tests/test_install_skills.py::test_script_has_owner_execute_bit`, `tests/test_install_skills.py::test_direct_execution_dry_run`, and `git ls-files -s scripts/install_skills.sh` | RED: `AssertionError: assert False is True` (`st_mode=0100664`) and `PermissionError: [Errno 13] Permission denied`. GREEN: passed (`26 passed in 10.83s`); `scripts/install_skills.sh` tracked as `100755` (`-rwxrwxr-x+`). |
+| US-01 / AC-02 | `tests/test_install_skills.py::test_direct_execution_from_other_cwd_installs_skills` and manual `(cd scripts && '/run/media/ronald/DataBases/Proyects/Personal/projectsetup/scripts/install_skills.sh' --dry-run)` | RED: `PermissionError: [Errno 13] Permission denied`. GREEN: passed; direct absolute-path dry-run from `scripts/` resolved `Source: /run/media/ronald/DataBases/Proyects/Personal/projectsetup` and exited `0`. |
+| US-01 / AC-03 | `tests/test_install_skills.py::test_direct_execution_help_and_unknown_option_usage` | RED: `PermissionError: [Errno 13] Permission denied`. GREEN: passed (`--help` exits `0` with `Usage: ./scripts/install_skills.sh [--dry-run] [--uninstall]`; unknown option exits `2` with error + usage on stderr). |
+| US-01 / AC-04 | Structural readback of `README.md`, `.agents/global-skills/pumba-projectsetup/SKILL.md`, and `.agents/global-skills/pumba-projectsetup-ai/SKILL.md` | Passed: `README.md:37` shows `./scripts/install_skills.sh`; `pumba-projectsetup/SKILL.md:34` and `pumba-projectsetup-ai/SKILL.md:39` show `<new folder>/scripts/install_skills.sh`. |
+| Regression: `sh scripts/install_skills.sh` still works | Existing 4 tests in `tests/test_install_skills.py` plus full suite (`tests/test_ask_local_llm.py`, `tests/test_install_skills_ps1.py`) | Passed: `uv run --with pytest pytest tests/ -v -p no:cacheprovider` -> `26 passed in 10.83s`. |
 
 ## Log
 
 - L1 (2026-12-07): "Tengo un problema de permisos para ejecutar mi proyecto con el script install_skills.sh , me esta pidiendo permisos de sudo y no tiene sentido" / screenshot showing `bash: /run/media/ronald/DataBases/Proyects/Personal/projectsetup/scripts/install_skills.sh: Permission denied` / "No queiro tener que ahcer sh "
+- L2 (2026-12-07): Verified reference repo `/run/media/ronald/DataBases/Proyects/Personal/VoiceFlipSkills/scripts/install_skills.sh` (`100755`, `-rwxrwxr-x+`). User approved backlog ("Si lo apruebo demosle"). Code and tests written via `pumbastudio` (LM Studio), reviewed and verified via `uv run --with pytest pytest tests/ -v -p no:cacheprovider`.

@@ -31,6 +31,6 @@ Load this skill when the user invokes `/pumba-projectsetup` or asks to work unde
 
 ## Execution Steps
 
-1. Read `{{PROJECTSETUP_DIR}}/AGENTS.md`. If it does not exist, stop and tell the user the central folder moved and the installer must be rerun (`sh <new folder>/scripts/install_skills.sh`).
+1. Read `{{PROJECTSETUP_DIR}}/AGENTS.md`. If it does not exist, stop and tell the user the central folder moved and the installer must be rerun (`<new folder>/scripts/install_skills.sh`).
 2. Read the current project's own agent rules, if any, and note conflicts.
 3. Continue the user's request under the combined rules.
