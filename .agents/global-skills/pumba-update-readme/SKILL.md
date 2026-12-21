@@ -17,6 +17,8 @@ Load this skill when the user invokes `/pumba-update-readme` or asks to create, 
 
 ## Execution Steps
 
+Keep the active provider mode. Do not start a setup workflow for README work.
+
 1. Read `{{PROJECTSETUP_DIR}}/.agents/skills/update-readme/SKILL.md` and follow it exactly. If it does not exist, stop and tell the user the central folder moved and the installer must be rerun.
 2. Resolve its `references/...` links inside `{{PROJECTSETUP_DIR}}/.agents/skills/update-readme/`.
 3. Audit and edit the README files of the **current project**, never the central folder.
