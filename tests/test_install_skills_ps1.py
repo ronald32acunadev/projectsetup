@@ -5,10 +5,11 @@ from pathlib import Path
 
 import pytest
 
+from test_skill_contracts import SKILLS
+
 REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "scripts" / "install_skills.ps1"
 SHELL = shutil.which("powershell") or shutil.which("pwsh")
-SKILLS = ("pumba-projectsetup", "pumba-projectsetup-ai", "pumba-update-readme")
 MARKER = "<!-- managed-by: projectsetup/scripts/install_skills.sh -->"
 USAGE = r"Usage: powershell -ExecutionPolicy Bypass -File scripts\install_skills.ps1 [-DryRun] [-Uninstall]"
 

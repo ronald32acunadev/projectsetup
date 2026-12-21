@@ -8,7 +8,7 @@ fail() {
 
 MARKER='<!-- managed-by: projectsetup/scripts/install_skills.sh -->'
 USAGE='Usage: ./scripts/install_skills.sh [--dry-run] [--uninstall]'
-SKILLS='pumba-projectsetup pumba-projectsetup-ai pumba-update-readme'
+SKILLS='pumba-projectsetup pumba-projectsetup-ai pumba-update-readme pumba-doctor pumba-git pumba-review pumba-release'
 
 MODE=install
 DRY_RUN=0
