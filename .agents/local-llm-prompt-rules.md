@@ -33,3 +33,5 @@ Paste this list into the system message of every code request to a local model. 
 - Anchored edits: BEFORE and AFTER are each ONE verbatim existing line; REPLACE holds only the new lines between them, never the whole file or the anchors.
 - Never call methods the brief does not list (no invented helpers such as `getServer()`); check each returned value's type in the brief before using it (a function is not a `{ dispose() }` object).
 - Search/replace answers: label every block `OLD:` and `NEW:`, each in its own fenced block; never return NEW fragments alone, and return every requested change (count them before answering).
+- In JSX/TSX, declare arrays before `return (...)` and render with `.map(...)`; never place `const` or `.forEach(...)` inside JSX or emit shell commands.
+- You have no tools, shell, or filesystem access: never emit `<tool_call>` blocks or exploration commands; respond directly with the requested code.
