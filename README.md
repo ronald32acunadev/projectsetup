@@ -175,6 +175,7 @@ All rules are in [`AGENTS.md`](AGENTS.md). The essentials:
 | Backlog branches | On approval, pending work on a non-protected branch is committed and pushed, then `feature/<feature-name>` is created from it. Protected branches (`main`, `master`, the remote default) never get agent commits. |
 | Execution mode | The user chooses **all stories** (implemented in dependency order without asking again) or **one at a time** (stop for approval after each story). |
 | Story readiness | Each story has an actor, goal, and value; acceptance criteria with IDs such as `US-01 / AC-01`; and a verification method. No invented business rules. |
+| Unit tests | In both modes, identify each module's language, runtime, versions and existing runner. Consult official guidance for those versions and record sources, discovery, isolation, assertions and edge cases in the testing brief. Use the target language for unit tests; keep cross-language integration coverage. Report missing evidence instead of guessing or adding a framework. |
 | QA evidence | Tests derive from acceptance criteria or regression risks. Observe a failing test before implementing when a deterministic test exists. A story is complete only with observed evidence in its story file; a story that changes executable code also needs committed, passing tests for its criteria (docs and config stories use structural or manual checks). |
 | Roles | A reasoning model plans and reviews. Code is created and edited by a local model first, then by the lightest hosted model at high reasoning effort; the planner writes code only with explicit user authorization. |
 | Commits | Conventional Commits, no AI attribution lines. |
@@ -281,8 +282,10 @@ Local models have fixed knowledge cutoffs, so every code request includes a Libr
 
 | Store | Holds |
 | :--- | :--- |
-| `.context/<library>@<version>.md` | Raw third-party docs for the exact installed version. On a miss, the agent queries Context7 or official docs and saves the result here. |
+| `.context/<library>@<version>.md` | Reusable references for the installed version. On a miss, the agent consults Context7 or official docs. Keep these files eligible for Git: neither mode adds ignore rules. Existing exclusions are reported, not overridden. |
 | Engram (`mem_save`) | Project-specific discoveries, gotchas, decisions, and bug root causes. Never raw third-party docs. |
+
+Before formatting a computer, commit the references you want to keep and back up the repository on another disk or a remote. The agent does not stage or publish references automatically.
 
 ## Sync invariant and verification
 

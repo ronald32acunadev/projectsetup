@@ -18,7 +18,7 @@ Paste this list into the system message of every code request to a local model. 
 - Use enum members exactly as the brief spells them (case included).
 - Qt `self.tr("...")` takes a string literal, never a variable; `blockSignals` is a plain call, not a context manager.
 - Ask for one file per request and end the request with a 3-line checklist of the rules it most needs.
-- Tests: pytest functions with `tmp_path`; never write to `/tmp`; never patch a whole module; import every name used.
+- Tests: follow the module's language and runner in the testing brief. For Python projects using pytest, use test functions and `tmp_path` for filesystem isolation. Never hardcode `/tmp`, patch a whole module or omit required imports.
 - Tests: keep each requested test's name, inputs, and assertions exactly; assert exact values.
 
 - Put every import at the top of the file; never inside a function or fixture.

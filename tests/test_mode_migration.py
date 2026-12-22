@@ -79,3 +79,20 @@ def test_legacy_mode_conflict(tmp_path: Path, installer) -> None:
         assert f"conflict    claude/{name}:" in result.stderr
     after = powershell.snapshot(root)
     assert before.items() <= after.items()
+
+
+def test_failed_replacement_preserves_legacy(tmp_path: Path, installer) -> None:
+    run, _, _ = installer
+    root = powershell.skills_dir(tmp_path)
+    legacy = write_skill(root, "pumba-projectsetup", MANAGED)
+    replacement = write_skill(root, "pumba-local-first", MANAGED)
+    obstruction = replacement / "SKILL.md.tmp"
+    obstruction.mkdir()
+    (obstruction / "notes").write_bytes(b"user file")
+    before = (legacy / "SKILL.md").read_bytes()
+
+    result = run(tmp_path)
+
+    assert result.returncode != 0
+    assert (legacy / "SKILL.md").read_bytes() == before
+    assert (obstruction / "notes").read_bytes() == b"user file"
