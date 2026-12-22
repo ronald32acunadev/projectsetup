@@ -42,7 +42,7 @@ def check_metadata(path: Path, name: str) -> None:
     assert metadata.get("name") == name, str(path)
     description = metadata.get("description")
     assert isinstance(description, str), str(path)
-    assert re.search(rf"(?<!\S)/{re.escape(name)}(?![\w-])", description), str(path)
+    assert re.search(rf"/{re.escape(name)}(?![\w-])", description), str(path)
 
 
 def test_invalid_description_escape(tmp_path: Path) -> None:
@@ -51,5 +51,16 @@ def test_invalid_description_escape(tmp_path: Path) -> None:
         '---\nname: pumba-git\ndescription: "Use /pumba-git for \\q"\n---\n',
         encoding="utf-8",
     )
+    with pytest.raises(AssertionError, match=re.escape(str(path))):
+        check_metadata(path, "pumba-git")
+
+
+def test_parenthesized_command_requires_exact_name(tmp_path: Path) -> None:
+    path = tmp_path / "SKILL.md"
+    header = '---\nname: pumba-git\ndescription: "Use (/pumba-git) for commits"\n---\n'
+    path.write_text(header, encoding="utf-8")
+    check_metadata(path, "pumba-git")
+
+    path.write_text(header.replace("/pumba-git", "/pumba-git-extra"), encoding="utf-8")
     with pytest.raises(AssertionError, match=re.escape(str(path))):
         check_metadata(path, "pumba-git")
