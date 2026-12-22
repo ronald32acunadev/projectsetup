@@ -1,6 +1,8 @@
 <div align="center">
 
-# projectsetup
+<img src="docs/assets/pumba-logo.jpg" alt="Pumba orange boar logo" width="120">
+
+# <img src="docs/assets/pumba-heading.svg" alt="" width="40">projectsetup
 
 **Seven skills for AI coding agents: plan first, choose local-first or hosted-only coding, and verify each change.**
 
@@ -13,7 +15,7 @@ A reusable project setup template for AI coding agents. It ships one set of agen
 > [!NOTE]
 > This is a template, not a standalone CLI. Its tests cover scripts, skill metadata and shared rules. Projects that reuse it add their own commands.
 
-## Contents
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Contents
 
 - [Quick start](#quick-start)
 - [What is included](#what-is-included)
@@ -25,11 +27,11 @@ A reusable project setup template for AI coding agents. It ships one set of agen
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 
-## Quick start
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Quick start
 
 There are two ways to use the template. The global skills keep every project pointed at this folder, so rule changes here reach all projects with nothing to copy.
 
-### Option A: global skills (recommended)
+### <img src="docs/assets/pumba-heading.svg" alt="" width="26">Option A: global skills (recommended)
 
 Keep this checkout at a stable path. Initialize your agent first so its config
 folder exists. From this checkout, preview the targets, then install:
@@ -62,7 +64,7 @@ not terminal commands.
 | `/pumba-review` | Review a specific diff for defects and security issues without editing it. |
 | `/pumba-release` | Propose a version and changelog from local tags without tagging or publishing. |
 
-#### Example session
+#### <img src="docs/assets/pumba-heading.svg" alt="" width="22">Example session
 
 1. **Verify:** `/pumba-doctor Diagnose my setup.` If the skill is missing, check the installer output and the folders below first.
 2. **Start:** In a new Git project, choose **one** setup mode. Try `/pumba-hosted-only Plan a task tracker using hosted models only.` For local-first coding, configure the [MCP servers](#mcp-server-setup) and choose `/pumba-local-first` instead.
@@ -98,7 +100,7 @@ retrying. To remove managed skills, preview with
 `./scripts/install_skills.sh --dry-run --uninstall`, then omit `--dry-run`.
 On PowerShell use `-DryRun -Uninstall`, then `-Uninstall`. Other files remain.
 
-### Option B: copy into a project
+### <img src="docs/assets/pumba-heading.svg" alt="" width="26">Option B: copy into a project
 
 1. Copy the template files into the root of your project:
 
@@ -117,7 +119,7 @@ On PowerShell use `-DryRun -Uninstall`, then `-Uninstall`. Other files remain.
 
 4. Register the local-model MCP servers in your agent (see [MCP server setup](#mcp-server-setup)).
 
-## What is included
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">What is included
 
 ```text
 .
@@ -151,7 +153,7 @@ On PowerShell use `-DryRun -Uninstall`, then `-Uninstall`. Other files remain.
 | [`.agents/local-llm-guide.md`](.agents/local-llm-guide.md) | Project-independent guide: token budget per request, one unit per request, request structure. |
 | [`.agents/local-llm-prompt-rules.md`](.agents/local-llm-prompt-rules.md) | Short rules pasted into the system message. A rule is added each time a review rejects part of an answer. |
 
-## Skills and commands
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Skills and commands
 
 | Skill | Location | Invocation |
 | :--- | :--- | :--- |
@@ -164,7 +166,7 @@ On PowerShell use `-DryRun -Uninstall`, then `-Uninstall`. Other files remain.
 | [`archetypes-and-checklists.md`](.agents/skills/update-readme/references/archetypes-and-checklists.md) | Which sections a README has, per project type. |
 | [`visual-format.md`](.agents/skills/update-readme/references/visual-format.md) | How it looks: centered header, the project's logo and colors when tracked files define them, Mermaid diagrams, alerts. |
 
-## Core rules and workflow
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Core rules and workflow
 
 All rules are in [`AGENTS.md`](AGENTS.md). The essentials:
 
@@ -180,7 +182,7 @@ All rules are in [`AGENTS.md`](AGENTS.md). The essentials:
 | Roles | A reasoning model plans and reviews. Code is created and edited by a local model first, then by the lightest hosted model at high reasoning effort; the planner writes code only with explicit user authorization. |
 | Commits | Conventional Commits, no AI attribution lines. |
 
-### Workflow per change
+### <img src="docs/assets/pumba-heading.svg" alt="" width="26">Workflow per change
 
 ```mermaid
 flowchart TD
@@ -203,7 +205,7 @@ flowchart TD
 > [!WARNING]
 > Agents never commit or push to protected branches (`main`, `master`, the remote default). Merges and pull requests stay with you.
 
-## Local-model code delegation
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Local-model code delegation
 
 Source code, tests, and scripts, new or edited, are delegated to a local model. Every request carries `.agents/code-generation-instructions.md` and then `.agents/local-llm-prompt-rules.md`. Local models return full files or anchored replacement blocks that the agent applies; a hosted implementer with file tools edits only its allowed files, and the agent reviews the diff. Docs, config, and commit messages are written by the agent. Model names are never hardcoded: the agent uses whichever model is loaded.
 
@@ -222,7 +224,7 @@ flowchart LR
 | 2 | `pumbalama` | Ollama | `11434` | `chat_completion` (`mcp__pumbalama__chat_completion`) |
 | 3 | Lightest hosted model, high reasoning effort | Current client | n/a | Client's own delegation mechanism |
 
-### MCP server setup
+### <img src="docs/assets/pumba-heading.svg" alt="" width="26">MCP server setup
 
 ```json
 {
@@ -246,7 +248,7 @@ flowchart LR
 }
 ```
 
-### Fallback script: `ask_local_llm.py`
+### <img src="docs/assets/pumba-heading.svg" alt="" width="26">Fallback script: `ask_local_llm.py`
 
 Use it when the MCP tool times out or cannot turn reasoning off. It is stdlib-only Python. It puts `.agents/code-generation-instructions.md` and then `.agents/local-llm-prompt-rules.md` in the system message, exits with an error if the instructions file is missing, and sends `reasoning_effort: "none"` unless `--think` is passed.
 
@@ -266,7 +268,7 @@ python3 scripts/ask_local_llm.py --user request.md --out answer.md --code-out fi
 
 On success it prints the model, elapsed seconds, token counts, and tokens per second.
 
-### Ollama model directory: `configure_ollama_models.sh`
+### <img src="docs/assets/pumba-heading.svg" alt="" width="26">Ollama model directory: `configure_ollama_models.sh`
 
 Installs a systemd drop-in (`/etc/systemd/system/ollama.service.d/models.conf`) that sets `OLLAMA_MODELS` for the system Ollama service, then restarts it.
 
@@ -276,7 +278,7 @@ Installs a systemd drop-in (`/etc/systemd/system/ollama.service.d/models.conf`) 
 sudo sh scripts/configure_ollama_models.sh
 ```
 
-## Library docs cache and Engram
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Library docs cache and Engram
 
 Local models have fixed knowledge cutoffs, so every code request includes a Library Context Brief: runtime and exact library versions, the current API, recent changes, forbidden APIs, one official example, and one existing call site.
 
@@ -287,7 +289,7 @@ Local models have fixed knowledge cutoffs, so every code request includes a Libr
 
 Before formatting a computer, commit the references you want to keep and back up the repository on another disk or a remote. The agent does not stage or publish references automatically.
 
-## Sync invariant and verification
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Sync invariant and verification
 
 The [PR workflow](.github/workflows/skills.yml) requires both `sh` and `pwsh`.
 To reproduce it in a Python 3.12 virtual environment, install `pytest==9.2.0` and `PyYAML==6.0.3`
@@ -302,7 +304,7 @@ Metadata checks cannot prove automatic activation in a particular client.
   git diff --no-index AGENTS.md .agents/rules/AGENTS.md
   ```
 
-## Troubleshooting
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Troubleshooting
 
 | Symptom | Cause and fix |
 | :--- | :--- |
@@ -312,7 +314,7 @@ Metadata checks cannot prove automatic activation in a particular client.
 | `Run with: sudo sh ...` | `configure_ollama_models.sh` must run as root. |
 | `Different configuration already exists at ...` | The script refuses to overwrite an existing drop-in. Review `/etc/systemd/system/ollama.service.d/models.conf` manually. |
 
-## Contributing
+## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Contributing
 
 Maintained by [@ronald32acunadev](https://github.com/ronald32acunadev). Ask questions or report problems in this repository's [issues](https://github.com/ronald32acunadev/projectsetup/issues); propose changes as pull requests against `main`.
 

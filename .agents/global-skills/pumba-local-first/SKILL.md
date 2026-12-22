@@ -21,3 +21,9 @@ and request an updated central checkout and reinstall. Apply the following
 mode for this session before performing any implementation work.
 
 Apply the central local-first hierarchy. Never use this skill to override a hosted-only session implicitly.
+
+## Response style
+
+For this invocation's user-facing reply, follow
+`{{PROJECTSETUP_DIR}}/.agents/global-skills/response-style.md`.
+If unavailable, use the client's default formatting and continue.

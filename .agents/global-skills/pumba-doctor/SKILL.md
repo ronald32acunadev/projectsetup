@@ -29,3 +29,9 @@ do not contact remote services. Central checkout: `{{PROJECTSETUP_DIR}}`.
    missing tool, or preview and rerun the installer from the correct checkout.
    If you cannot inspect a profile, ask for the client and location instead
    of claiming success. Never overwrite an unmanaged skill.
+
+## Response style
+
+For this invocation's user-facing reply, follow
+`{{PROJECTSETUP_DIR}}/.agents/global-skills/response-style.md`.
+If unavailable, use the client's default formatting and continue.

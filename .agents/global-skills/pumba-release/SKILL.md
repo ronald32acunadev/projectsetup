@@ -28,3 +28,9 @@ do not contact remote services. Central checkout: `{{PROJECTSETUP_DIR}}`.
 3. Return the proposed version and rationale, grouped changelog, compatibility
    impact, migration notes and outstanding checks. Distinguish a Git tag from
    a GitHub release. Do not edit files, create tags, push or publish.
+
+## Response style
+
+For this invocation's user-facing reply, follow
+`{{PROJECTSETUP_DIR}}/.agents/global-skills/response-style.md`.
+If unavailable, use the client's default formatting and continue.
