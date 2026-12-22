@@ -284,7 +284,7 @@ Local models have fixed knowledge cutoffs, so every code request includes a Libr
 ## Sync invariant and verification
 
 The [PR workflow](.github/workflows/skills.yml) requires both `sh` and `pwsh`.
-To reproduce it in a Python 3.12 virtual environment, install `pytest==9.2.0`
+To reproduce it in a Python 3.12 virtual environment, install `pytest==9.2.0` and `PyYAML==6.0.3`
 and run `python3 -m pytest tests/ -q -p no:cacheprovider`. Without PowerShell
 the local suite skips its installer tests; this is not full verification.
 Metadata checks cannot prove automatic activation in a particular client.

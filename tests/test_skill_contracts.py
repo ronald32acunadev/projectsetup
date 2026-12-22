@@ -1,6 +1,9 @@
 import re
 from pathlib import Path
 
+import pytest
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = (
     "pumba-projectsetup",
@@ -21,12 +24,32 @@ def test_rules_mirror() -> None:
 def test_skill_metadata() -> None:
     for name in SKILLS:
         path = ROOT / ".agents/global-skills" / name / "SKILL.md"
-        assert path.is_file(), str(path)
-        lines = path.read_text(encoding="utf-8").splitlines()
-        assert lines and lines[0] == "---" and "---" in lines[1:], str(path)
-        header = lines[1:lines.index("---", 1)]
-        names = [line for line in header if line.startswith("name:")]
-        assert names == [f"name: {name}"], str(path)
-        triggers = [line for line in header if line.startswith("description:")]
-        assert len(triggers) == 1, str(path)
-        assert re.fullmatch(r'description: "[^"]*' + f'/{name}' + r'(?![\w-])[^"]+"', triggers[0]), str(path)
+        check_metadata(path, name)
+
+
+def check_metadata(path: Path, name: str) -> None:
+    assert path.is_file(), str(path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines and lines[0] == "---" and "---" in lines[1:], str(path)
+    header = lines[1:lines.index("---", 1)]
+    try:
+        metadata = yaml.safe_load("\n".join(header))
+    except yaml.YAMLError as error:
+        raise AssertionError(f"{path}: invalid YAML front matter") from error
+    assert isinstance(metadata, dict), str(path)
+    for key in ("name", "description"):
+        assert sum(line.startswith(f"{key}:") for line in header) == 1, str(path)
+    assert metadata.get("name") == name, str(path)
+    description = metadata.get("description")
+    assert isinstance(description, str), str(path)
+    assert re.search(rf"(?<!\S)/{re.escape(name)}(?![\w-])", description), str(path)
+
+
+def test_invalid_description_escape(tmp_path: Path) -> None:
+    path = tmp_path / "SKILL.md"
+    path.write_text(
+        '---\nname: pumba-git\ndescription: "Use /pumba-git for \\q"\n---\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(AssertionError, match=re.escape(str(path))):
+        check_metadata(path, "pumba-git")
