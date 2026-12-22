@@ -1,6 +1,6 @@
 ---
-name: pumba-projectsetup
-description: "Use for /pumba-projectsetup or an explicit request for Pumba setup with local models first."
+name: pumba-local-first
+description: "Use for /pumba-local-first or an explicit request for Pumba setup with local models first."
 license: MIT
 metadata:
   author: ronald32acunadev

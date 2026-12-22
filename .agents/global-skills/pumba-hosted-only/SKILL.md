@@ -1,6 +1,6 @@
 ---
-name: pumba-projectsetup-ai
-description: "Use for /pumba-projectsetup-ai or a request for Pumba setup with hosted models only, without local models."
+name: pumba-hosted-only
+description: "Use for /pumba-hosted-only or a request for Pumba setup with hosted models only, without local models."
 license: MIT
 metadata:
   author: ronald32acunadev

@@ -107,7 +107,7 @@ def test_ps1_rerun_reports_unchanged(tmp_path: Path) -> None:
 def test_ps1_modified_managed_skill_is_updated(tmp_path: Path) -> None:
     home = tmp_path / "home"
     install_claude(home)
-    changed = "pumba-projectsetup-ai"
+    changed = "pumba-hosted-only"
     skill_file(home, changed).write_bytes(f"{MARKER}\nold content\n".encode("utf-8"))
 
     result = run_installer(home)
@@ -142,7 +142,7 @@ def test_ps1_missing_agent_folder_is_skipped(tmp_path: Path) -> None:
 def test_ps1_unmanaged_skill_folder_is_conflict(tmp_path: Path) -> None:
     home = tmp_path / "home"
     (home / ".claude").mkdir(parents=True)
-    unmanaged_dir = skill_dir(home, "pumba-projectsetup-ai")
+    unmanaged_dir = skill_dir(home, "pumba-hosted-only")
     unmanaged_dir.mkdir(parents=True)
     (unmanaged_dir / "SKILL.md").write_bytes(b"user content\n")
 
@@ -151,10 +151,10 @@ def test_ps1_unmanaged_skill_folder_is_conflict(tmp_path: Path) -> None:
     assert result.returncode == 1
     assert report_line(
         "conflict",
-        f"claude/pumba-projectsetup-ai: {unmanaged_dir} exists and was not created by this installer",
+        f"claude/pumba-hosted-only: {unmanaged_dir} exists and was not created by this installer",
     ) in lines(result.stderr)
     assert (unmanaged_dir / "SKILL.md").read_bytes() == b"user content\n"
-    for skill in ("pumba-projectsetup", "pumba-update-readme"):
+    for skill in ("pumba-local-first", "pumba-update-readme"):
         assert skill_file(home, skill).read_bytes() == rendered_template(skill)
 
 
@@ -163,7 +163,7 @@ def test_ps1_missing_template_writes_nothing(tmp_path: Path) -> None:
     script_copy = repo / "scripts" / "install_skills.ps1"
     script_copy.parent.mkdir(parents=True)
     shutil.copyfile(SCRIPT, script_copy)
-    for skill in ("pumba-projectsetup", "pumba-projectsetup-ai"):
+    for skill in ("pumba-local-first", "pumba-hosted-only"):
         source = REPO / ".agents" / "global-skills" / skill / "SKILL.md"
         destination = repo / ".agents" / "global-skills" / skill / "SKILL.md"
         destination.parent.mkdir(parents=True)
@@ -197,7 +197,7 @@ def test_ps1_uninstall_removes_managed_skills(tmp_path: Path) -> None:
 def test_ps1_uninstall_keeps_folder_with_other_files(tmp_path: Path) -> None:
     home = tmp_path / "home"
     install_claude(home)
-    kept_dir = skill_dir(home, "pumba-projectsetup")
+    kept_dir = skill_dir(home, "pumba-local-first")
     (kept_dir / "notes.txt").write_bytes(b"keep me\n")
 
     result = run_installer(home, "-Uninstall")
@@ -207,9 +207,9 @@ def test_ps1_uninstall_keeps_folder_with_other_files(tmp_path: Path) -> None:
     assert (kept_dir / "notes.txt").read_bytes() == b"keep me\n"
     assert report_line(
         "warning",
-        f"claude/pumba-projectsetup: {kept_dir} kept, it contains other files",
+        f"claude/pumba-local-first: {kept_dir} kept, it contains other files",
     ) in lines(result.stderr)
-    for skill in ("pumba-projectsetup-ai", "pumba-update-readme"):
+    for skill in ("pumba-hosted-only", "pumba-update-readme"):
         assert not skill_dir(home, skill).exists()
 
 

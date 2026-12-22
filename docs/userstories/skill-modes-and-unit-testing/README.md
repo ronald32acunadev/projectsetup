@@ -5,7 +5,7 @@ Branch: `feature/skill-modes-and-unit-testing`. All three stories are independen
 
 ## US-01 — Choose a coding mode by name
 
-**Pending.** As a developer, I want the command to identify the provider policy so I can select the intended mode without knowing the template name.
+**In progress.** As a developer, I want the command to identify the provider policy so I can select the intended mode without knowing the template name.
 
 - **US-01 / AC-01:** On a fresh install, both shell and PowerShell installers expose `/pumba-local-first` (formerly `/pumba-projectsetup`) and `/pumba-hosted-only` (formerly `/pumba-projectsetup-ai`). Directories, metadata, triggers, active references and usage examples agree. Provider fallback and test authorship stay unchanged.
 - **US-01 / AC-02:** On upgrade, replace the corresponding managed legacy entry only after its replacement succeeds. Preserve unrelated files and unmanaged entries; report conflicts without overwriting them. A blocked replacement leaves the previous command intact.
@@ -38,8 +38,8 @@ Proposed automated checks below must be committed for executable changes. Run fo
 
 | Criterion | Check and expected evidence | Result |
 | --- | --- | --- |
-| US-01 / AC-01 | `tests/test_skill_contracts.py::test_skill_metadata` and proposed `test_mode_contracts`: compare names, activation and provider rules with installed output and active docs. | Pending |
-| US-01 / AC-01–03 | In both `tests/test_install_skills.py` and `tests/test_install_skills_ps1.py`, add or adapt `test_mode_lifecycle` and `test_legacy_mode_conflict`. Compare reports, exit codes and file contents across fresh, legacy, conflicting, repeated, simulated and uninstall runs. | Pending |
+| US-01 / AC-01 | `tests/test_skill_contracts.py::test_skill_metadata` and `test_mode_contracts`: compare names, activation and provider rules with installed output and active docs. | Pending |
+| US-01 / AC-01–03 | In `tests/test_mode_migration.py`, run both installers through `test_mode_lifecycle` and `test_legacy_mode_conflict`. Compare reports, exit codes and file contents across fresh, legacy, conflicting, repeated, simulated and uninstall runs. | Pending |
 | US-02 / AC-01–02 | Manual rules-only walkthrough in both modes: use Python/pytest and Go/testing modules in one example. Expect separate runners and sourced recommendations, e.g. [isolated temporary paths](https://docs.pytest.org/en/stable/how-to/tmp_path.html) for file tests and [table-driven subtests](https://go.dev/blog/subtests) for repeated Go cases. Check `cmp AGENTS.md .agents/rules/AGENTS.md` and README consistency. | Pending |
 | US-02 / AC-03 | Repeat without a declared runner or reliable version. Expect an explicit evidence gap, no guessed dependency and no installation. | Pending |
 | US-03 / AC-01–02 | Compare both rule files and read the README. In isolated Git fixtures, check `git check-ignore -v .context/example.md` (exit 1 without exclusions, 0 with an existing rule). Walk through both modes; expect unchanged ignore files and a warning for the excluded case. Confirm a committed sample survives a local clone. | Pending |
