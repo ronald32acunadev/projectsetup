@@ -3,7 +3,7 @@ Set-StrictMode -Version Latest
 
 $Marker = '<!-- managed-by: projectsetup/scripts/install_skills.sh -->'
 $Usage = 'Usage: powershell -ExecutionPolicy Bypass -File scripts\install_skills.ps1 [-DryRun] [-Uninstall]'
-$Skills = @('pumba-projectsetup', 'pumba-projectsetup-ai', 'pumba-update-readme')
+$Skills = @('pumba-projectsetup', 'pumba-projectsetup-ai', 'pumba-update-readme', 'pumba-doctor', 'pumba-git', 'pumba-review', 'pumba-release')
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 $DryRun = $false

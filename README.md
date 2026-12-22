@@ -2,7 +2,7 @@
 
 # projectsetup
 
-**One set of rules for every AI coding agent: backlog first, a branch per backlog, code from local models.**
+**Seven skills for AI coding agents: plan first, choose local-first or hosted-only coding, and verify each change.**
 
 Antigravity · Claude Code · Codex · Cursor · OpenCode
 
@@ -11,7 +11,7 @@ Antigravity · Claude Code · Codex · Cursor · OpenCode
 A reusable project setup template for AI coding agents. It ships one set of agent rules, a backlog-first workflow, local-model code delegation tooling, and a README skill that work the same way in every agent above. You keep one source of truth for how agents plan, branch, and delegate code, instead of a separate configuration per agent and per project.
 
 > [!NOTE]
-> The template has no application runtime, build, or lint. Its only tests cover `scripts/` (`python3 -m pytest tests/ -q -p no:cacheprovider`). Projects that reuse it add their own commands.
+> This is a template, not a standalone CLI. Its tests cover scripts, skill metadata and shared rules. Projects that reuse it add their own commands.
 
 ## Contents
 
@@ -31,25 +31,45 @@ There are two ways to use the template. The global skills keep every project poi
 
 ### Option A: global skills (recommended)
 
-Install the skills into every agent you have:
+Keep this checkout at a stable path. Initialize your agent first so its config
+folder exists. From this checkout, preview the targets, then install:
 
 ```bash
+./scripts/install_skills.sh --dry-run
 ./scripts/install_skills.sh
 ```
 
 On Windows, use the PowerShell installer (Windows PowerShell 5.1 or PowerShell 7+); it installs into `%USERPROFILE%` and needs no `sh`:
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_skills.ps1 -DryRun
 powershell -ExecutionPolicy Bypass -File scripts\install_skills.ps1
 ```
 
-Then, in any project, invoke the skill you need. The skill you invoke at session start picks the code-delegation flow: `/pumba-projectsetup` for local models first, `/pumba-projectsetup-ai` for hosted models only.
+Check for seven installed or unchanged entries per detected agent. Start a
+fresh session in the **target project**. Use the skill picker if the client
+does not support slash commands. Natural-language routing depends on client
+discovery; use the exact name to remove ambiguity. These are chat prompts,
+not terminal commands.
 
 | Skill | What it does |
 | :--- | :--- |
 | `/pumba-projectsetup` | Reads this folder's `AGENTS.md` and applies all of it for the session: backlogs, branches, story and QA contracts, local-model delegation, and self-learning. Rejected local-model answers add a rule to the central `.agents/local-llm-prompt-rules.md`, shared by all projects. Writes no files into the project. |
 | `/pumba-projectsetup-ai` | Same rules without local models: the model you selected in the agent plans, reviews, and writes the tests, and the lightest model the agent offers, at high reasoning effort, creates and edits source code and scripts. Never calls LM Studio, Ollama, or `ask_local_llm.py`. |
 | `/pumba-update-readme` | Runs the [`update-readme`](.agents/skills/update-readme/SKILL.md) skill on the current project's README. |
+| `/pumba-doctor` | Check the central path, installed skills and available tools without connecting to providers. |
+| `/pumba-git` | Identify pending work and propose focused commits and PR checks without staging or pushing. |
+| `/pumba-review` | Review a specific diff for defects and security issues without editing it. |
+| `/pumba-release` | Propose a version and changelog from local tags without tagging or publishing. |
+
+#### Example session
+
+1. **Verify:** `/pumba-doctor Diagnose my setup.` If the skill is missing, check the installer output and the folders below first.
+2. **Start:** In a new Git project, choose **one** setup mode. Try `/pumba-projectsetup-ai Plan a task tracker using hosted models only.` For local-first coding, configure the [MCP servers](#mcp-server-setup) and choose `/pumba-projectsetup` instead.
+3. **Feature:** “Add a due date to each task.” Review the proposed backlog and choose all stories or one at a time before implementation.
+4. **Bug fix:** “A task due today appears overdue. Reproduce it and propose a regression test.” A diagnosis alone does not authorize edits.
+5. **Prepare delivery:** `/pumba-review Review the staged diff.` Then `/pumba-git Prepare my PR.` If nothing is staged, specify the intended branch range instead.
+6. **Document and release:** `/pumba-update-readme Document due dates.` After committing the intended changes, try `/pumba-release Prepare release notes.` Without a baseline, supply the project's version policy. Publication is separate.
 
 The installer writes a small `SKILL.md` per agent that holds this folder's absolute path. It installs only for agents whose config folder exists:
 
@@ -68,7 +88,12 @@ The installer writes a small `SKILL.md` per agent that holds this folder's absol
 
 The PowerShell installer takes `-DryRun`, `-Uninstall`, and `-Help` with the same behavior, uses the same marker, and writes this folder's path with forward slashes (`D:/path/to/projectsetup`).
 
-Rerun it after moving this folder; rule edits need no reinstall. It never overwrites a skill folder it did not create: it reports a `conflict` and exits with code 1.
+After updating the checkout, rerun the installer for new or changed templates
+or a moved checkout. Edits to centrally referenced rules need no reinstall.
+An unmanaged folder produces a `conflict` and exit code 1; inspect it before
+retrying. To remove managed skills, preview with
+`./scripts/install_skills.sh --dry-run --uninstall`, then omit `--dry-run`.
+On PowerShell use `-DryRun -Uninstall`, then `-Uninstall`. Other files remain.
 
 ### Option B: copy into a project
 
@@ -113,7 +138,7 @@ Rerun it after moving this folder; rule edits need no reinstall. It never overwr
 │   ├── configure_ollama_models.sh    # Owner-specific Ollama model-path setup
 │   ├── install_skills.sh             # Installs pumba-* skills into every agent
 │   └── install_skills.ps1            # Windows PowerShell version of install_skills.sh
-└── tests/                            # pytest tests for ask_local_llm.py and both installers
+└── tests/                            # Script, installer and skill contract tests
 ```
 
 | File | Purpose |
@@ -257,6 +282,12 @@ Local models have fixed knowledge cutoffs, so every code request includes a Libr
 | Engram (`mem_save`) | Project-specific discoveries, gotchas, decisions, and bug root causes. Never raw third-party docs. |
 
 ## Sync invariant and verification
+
+The [PR workflow](.github/workflows/skills.yml) requires both `sh` and `pwsh`.
+To reproduce it in a Python 3.12 virtual environment, install `pytest==9.2.0` and `PyYAML==6.0.3`
+and run `python3 -m pytest tests/ -q -p no:cacheprovider`. Without PowerShell
+the local suite skips its installer tests; this is not full verification.
+Metadata checks cannot prove automatic activation in a particular client.
 
 - `AGENTS.md` is canonical. `.agents/rules/AGENTS.md` must be byte-identical, and this README summarizes the rules. A rule change touches all three in the same commit.
 - Verify the copy:
