@@ -44,11 +44,11 @@ def test_install_writes_ai_skill_rendered(tmp_path: Path) -> None:
     result = run_installer(tmp_path)
 
     assert result.returncode == 0
-    installed = (tmp_path / ".claude/skills/pumba-projectsetup-ai/SKILL.md").read_text(
+    installed = (tmp_path / ".claude/skills/pumba-hosted-only/SKILL.md").read_text(
         encoding="utf-8"
     )
     expected = (
-        (REPO / ".agents/global-skills/pumba-projectsetup-ai/SKILL.md")
+        (REPO / ".agents/global-skills/pumba-hosted-only/SKILL.md")
         .read_text(encoding="utf-8")
         .replace("{{PROJECTSETUP_DIR}}", str(REPO))
     )
@@ -62,7 +62,7 @@ def test_install_keeps_existing_skills(tmp_path: Path) -> None:
     result = run_installer(tmp_path)
 
     assert result.returncode == 0
-    assert (tmp_path / ".claude/skills/pumba-projectsetup/SKILL.md").exists()
+    assert (tmp_path / ".claude/skills/pumba-local-first/SKILL.md").exists()
     assert (tmp_path / ".claude/skills/pumba-update-readme/SKILL.md").exists()
 
 
@@ -73,11 +73,11 @@ def test_uninstall_removes_ai_skill(tmp_path: Path) -> None:
     result = run_installer(tmp_path, "--uninstall")
 
     assert result.returncode == 0
-    assert not (tmp_path / ".claude/skills/pumba-projectsetup-ai").exists()
+    assert not (tmp_path / ".claude/skills/pumba-hosted-only").exists()
 
 
 def test_unmanaged_ai_skill_is_conflict(tmp_path: Path) -> None:
-    skill_dir = tmp_path / ".claude/skills/pumba-projectsetup-ai"
+    skill_dir = tmp_path / ".claude/skills/pumba-hosted-only"
     skill_dir.mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text("user content\n", encoding="utf-8")
 
@@ -111,11 +111,11 @@ def test_direct_execution_from_other_cwd_installs_skills(tmp_path: Path) -> None
     result = run_installer_direct(home, cwd=work_dir)
 
     assert result.returncode == 0
-    installed = (home / ".claude/skills/pumba-projectsetup/SKILL.md").read_text(
+    installed = (home / ".claude/skills/pumba-local-first/SKILL.md").read_text(
         encoding="utf-8"
     )
     expected = (
-        (REPO / ".agents/global-skills/pumba-projectsetup/SKILL.md")
+        (REPO / ".agents/global-skills/pumba-local-first/SKILL.md")
         .read_text(encoding="utf-8")
         .replace("{{PROJECTSETUP_DIR}}", str(REPO))
     )

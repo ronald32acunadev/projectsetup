@@ -54,8 +54,8 @@ not terminal commands.
 
 | Skill | What it does |
 | :--- | :--- |
-| `/pumba-projectsetup` | Reads this folder's `AGENTS.md` and applies all of it for the session: backlogs, branches, story and QA contracts, local-model delegation, and self-learning. Rejected local-model answers add a rule to the central `.agents/local-llm-prompt-rules.md`, shared by all projects. Writes no files into the project. |
-| `/pumba-projectsetup-ai` | Same rules without local models: the model you selected in the agent plans, reviews, and writes the tests, and the lightest model the agent offers, at high reasoning effort, creates and edits source code and scripts. Never calls LM Studio, Ollama, or `ask_local_llm.py`. |
+| `/pumba-local-first` | Reads this folder's `AGENTS.md` and applies all of it for the session: backlogs, branches, story and QA contracts, local-model delegation, and self-learning. Rejected local-model answers add a rule to the central `.agents/local-llm-prompt-rules.md`, shared by all projects. Writes no files into the project. |
+| `/pumba-hosted-only` | Same rules without local models: the model you selected in the agent plans, reviews, and writes the tests, and the lightest model the agent offers, at high reasoning effort, creates and edits source code and scripts. Never calls LM Studio, Ollama, or `ask_local_llm.py`. |
 | `/pumba-update-readme` | Runs the [`update-readme`](.agents/skills/update-readme/SKILL.md) skill on the current project's README. |
 | `/pumba-doctor` | Check the central path, installed skills and available tools without connecting to providers. |
 | `/pumba-git` | Identify pending work and propose focused commits and PR checks without staging or pushing. |
@@ -65,7 +65,7 @@ not terminal commands.
 #### Example session
 
 1. **Verify:** `/pumba-doctor Diagnose my setup.` If the skill is missing, check the installer output and the folders below first.
-2. **Start:** In a new Git project, choose **one** setup mode. Try `/pumba-projectsetup-ai Plan a task tracker using hosted models only.` For local-first coding, configure the [MCP servers](#mcp-server-setup) and choose `/pumba-projectsetup` instead.
+2. **Start:** In a new Git project, choose **one** setup mode. Try `/pumba-hosted-only Plan a task tracker using hosted models only.` For local-first coding, configure the [MCP servers](#mcp-server-setup) and choose `/pumba-local-first` instead.
 3. **Feature:** “Add a due date to each task.” Review the proposed backlog and choose all stories or one at a time before implementation.
 4. **Bug fix:** “A task due today appears overdue. Reproduce it and propose a regression test.” A diagnosis alone does not authorize edits.
 5. **Prepare delivery:** `/pumba-review Review the staged diff.` Then `/pumba-git Prepare my PR.` If nothing is staged, specify the intended branch range instead.
@@ -90,6 +90,9 @@ The PowerShell installer takes `-DryRun`, `-Uninstall`, and `-Help` with the sam
 
 After updating the checkout, rerun the installer for new or changed templates
 or a moved checkout. Edits to centrally referenced rules need no reinstall.
+On upgrade, each old setup command is removed only after its replacement succeeds.
+Preview changes with `--dry-run` or `-DryRun`. Uninstall checks both generations.
+Unmanaged commands are reported as conflicts; unrelated files stay in place.
 An unmanaged folder produces a `conflict` and exit code 1; inspect it before
 retrying. To remove managed skills, preview with
 `./scripts/install_skills.sh --dry-run --uninstall`, then omit `--dry-run`.
@@ -172,6 +175,7 @@ All rules are in [`AGENTS.md`](AGENTS.md). The essentials:
 | Backlog branches | On approval, pending work on a non-protected branch is committed and pushed, then `feature/<feature-name>` is created from it. Protected branches (`main`, `master`, the remote default) never get agent commits. |
 | Execution mode | The user chooses **all stories** (implemented in dependency order without asking again) or **one at a time** (stop for approval after each story). |
 | Story readiness | Each story has an actor, goal, and value; acceptance criteria with IDs such as `US-01 / AC-01`; and a verification method. No invented business rules. |
+| Unit tests | In both modes, identify each module's language, runtime, versions and existing runner. Consult official guidance for those versions and record sources, discovery, isolation, assertions and edge cases in the testing brief. Use the target language for unit tests; keep cross-language integration coverage. Report missing evidence instead of guessing or adding a framework. |
 | QA evidence | Tests derive from acceptance criteria or regression risks. Observe a failing test before implementing when a deterministic test exists. A story is complete only with observed evidence in its story file; a story that changes executable code also needs committed, passing tests for its criteria (docs and config stories use structural or manual checks). |
 | Roles | A reasoning model plans and reviews. Code is created and edited by a local model first, then by the lightest hosted model at high reasoning effort; the planner writes code only with explicit user authorization. |
 | Commits | Conventional Commits, no AI attribution lines. |
@@ -278,8 +282,10 @@ Local models have fixed knowledge cutoffs, so every code request includes a Libr
 
 | Store | Holds |
 | :--- | :--- |
-| `.context/<library>@<version>.md` | Raw third-party docs for the exact installed version. On a miss, the agent queries Context7 or official docs and saves the result here. |
+| `.context/<library>@<version>.md` | Reusable references for the installed version. On a miss, the agent consults Context7 or official docs. Keep these files eligible for Git: neither mode adds ignore rules. Existing exclusions are reported, not overridden. |
 | Engram (`mem_save`) | Project-specific discoveries, gotchas, decisions, and bug root causes. Never raw third-party docs. |
+
+Before formatting a computer, commit the references you want to keep and back up the repository on another disk or a remote. The agent does not stage or publish references automatically.
 
 ## Sync invariant and verification
 

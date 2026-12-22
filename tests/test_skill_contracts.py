@@ -6,8 +6,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = (
-    "pumba-projectsetup",
-    "pumba-projectsetup-ai",
+    "pumba-local-first",
+    "pumba-hosted-only",
     "pumba-update-readme",
     "pumba-doctor",
     "pumba-git",
@@ -64,3 +64,15 @@ def test_parenthesized_command_requires_exact_name(tmp_path: Path) -> None:
     path.write_text(header.replace("/pumba-git", "/pumba-git-extra"), encoding="utf-8")
     with pytest.raises(AssertionError, match=re.escape(str(path))):
         check_metadata(path, "pumba-git")
+
+
+def test_mode_contracts() -> None:
+    templates = ROOT / ".agents/global-skills"
+    local = (templates / "pumba-local-first/SKILL.md").read_text(encoding="utf-8")
+    hosted = (templates / "pumba-hosted-only/SKILL.md").read_text(encoding="utf-8")
+    assert "central local-first hierarchy" in local
+    assert "Never call `pumbastudio`, `pumbalama`" in hosted
+    assert "Never delegate tests" in hosted
+    for path in ("README.md", "CLAUDE.md"):
+        guide = (ROOT / path).read_text(encoding="utf-8")
+        assert "pumba-local-first" in guide and "pumba-hosted-only" in guide
