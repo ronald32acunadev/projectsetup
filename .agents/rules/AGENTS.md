@@ -71,6 +71,15 @@ Every criterion needs a verification method; one test may cover several criteria
 
 When approved scope changes, update affected criteria and checks and reopen only invalidated work. Preserve still-valid completed evidence and obtain the existing scope-revision approval before implementing the revised scope.
 
+### Unit test research (all provider modes)
+
+Before writing, editing or requesting unit tests, prepare a short testing brief for each affected module:
+
+1. Identify the language of the unit under test, runtime, framework, versions, discovery conventions and exact test command. Check the module's manifests, lockfiles, toolchain, CI and adjacent tests. In mixed repositories, do not infer the stack from the repository's primary language or the agent's own tools.
+2. Use the versioned documentation flow below to research the language's testing conventions and the runner's official guidance. Record the source URLs or cached references and the practices relevant to this change: test discovery, isolation, assertions on observable behavior, and boundary or error cases. Explain which cases the acceptance criteria require.
+3. Write idiomatic unit tests in the target language with the existing runner. Preserve cross-language integration tests as separate coverage. Apply the brief directly when writing tests and include it in delegated test requests. Do not install a new framework by default.
+4. If a version, runner or recommendation cannot be verified, name the gap instead of guessing. Use verified project conventions where sufficient; ask only when an unresolved choice affects implementation.
+
 ## Planning and Implementation Roles
 
 - **Planner / reviewer**: use the selected reasoning-capable model for analysis, story decomposition, implementation context, and result review. It does not become the default code writer merely because it owns the conversation.
@@ -143,12 +152,12 @@ Local models have fixed knowledge cutoffs and no internet or repository access. 
 Agents must resolve current library documentation using a **Cache-Aside** strategy:
 
 1. **Resolve version from lockfile/manifest**: The orchestrating agent checks the project's lockfile (`package-lock.json`, `pnpm-lock.yaml`, `Cargo.lock`, `pyproject.toml`, `go.mod`, etc.) for the exact installed version. Never query documentation without an exact version.
-2. **Check local cache (`.context/`)**: Look for `.context/<library>@<version>.md` (ignored by Git in `.gitignore`):
+2. **Check project references (`.context/`)**: Look for `.context/<library>@<version>.md`:
    - **Cache Hit**: Read reference documentation directly from disk with zero network latency.
    - **Cache Miss**: Query Context7 (or official docs/type definitions) for that exact version, save the result to `.context/<library>@<version>.md`, and proceed.
 3. **Curate the brief**: The orchestrator extracts only the signatures, options, and minimal examples needed for the task into the Library Context Brief. Never dump whole raw documentation files into the local model's prompt.
 4. **Engram vs .context/ separation of concerns**:
-   - **`.context/`**: Raw third-party API documentation and SDK guides (local cache).
+   - **`.context/`**: Versioned API and SDK references eligible for Git. Never add ignore rules for this directory or its references. If existing rules exclude them, report the conflict without rewriting user rules or force-adding files. To recover references after formatting, commit the intended files and keep a repository copy outside the affected disk. Do not stage or publish them automatically.
    - **Engram (`mem_save`)**: Project-specific discoveries, gotchas, architecture choices, and bug root causes. Never save raw third-party doc dumps to Engram.
 
 Every code request includes a brief with, for each library the task touches:
@@ -180,6 +189,7 @@ Then detail the change itself step by step: functions to add or change, behavior
 <exact change, step by step, with inputs/outputs and edge cases>
 
 ## Verification contract
+<for unit tests: module, language, runtime and runner versions, command, official sources, applicable practices and unresolved gaps>
 <story-scoped criterion IDs; preconditions, inputs, action, and observable expected results>
 <relevant regression risks and checks; verification level and existing runner>
 <for implementation: existing test names and assertions; for test generation: scenarios and required assertions>

@@ -1,6 +1,6 @@
 ---
-name: pumba-projectsetup-ai
-description: "Use for /pumba-projectsetup-ai or a request for Pumba setup with hosted models only, without local models."
+name: pumba-hosted-only
+description: "Use for /pumba-hosted-only or a request for Pumba setup with hosted models only, without local models."
 license: MIT
 metadata:
   author: ronald32acunadev
@@ -27,3 +27,9 @@ mode for this session before performing any implementation work.
   - **Implementer**: for every creation or edit of source code and scripts (mechanical code edits included), delegate to the lightest model the current agent offers, chosen at request time through its supported model-selection or delegation mechanism, with reasoning effort set to high. Never assume or hardcode a model name. Report the selected model and effort, or that they could not be set or verified.
   - Send the implementer the same prompt `AGENTS.md` defines for code requests: `.agents/code-generation-instructions.md`, then `.agents/local-llm-prompt-rules.md` as its system message, plus the Library Context Brief, the task, the verification contract, and the explicit list of allowed files. It creates and edits only those files and reports the changed paths; reject any change outside them.
   - If the agent cannot select a lighter model or set high effort, say so and ask the user to select one or explicitly authorize the current model before any code is written.
+
+## Response style
+
+For this invocation's user-facing reply, follow
+`{{PROJECTSETUP_DIR}}/.agents/global-skills/response-style.md`.
+If unavailable, use the client's default formatting and continue.

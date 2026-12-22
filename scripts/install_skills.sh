@@ -8,7 +8,7 @@ fail() {
 
 MARKER='<!-- managed-by: projectsetup/scripts/install_skills.sh -->'
 USAGE='Usage: ./scripts/install_skills.sh [--dry-run] [--uninstall]'
-SKILLS='pumba-projectsetup pumba-projectsetup-ai pumba-update-readme'
+SKILLS='pumba-local-first pumba-hosted-only pumba-update-readme pumba-doctor pumba-git pumba-review pumba-release'
 
 MODE=install
 DRY_RUN=0
@@ -140,6 +140,16 @@ uninstall_skill() {
     report removed "$agent/$skill: $target"
 }
 
+handle_legacy() {
+    legacy_agent=$1
+    legacy_skill=$2
+    legacy_target=$3
+
+    if exists_path "$legacy_target/SKILL.md" || { exists_path "$legacy_target" && { [ ! -d "$legacy_target" ] || [ -L "$legacy_target" ]; }; }; then
+        uninstall_skill "$legacy_agent" "$legacy_skill" "$legacy_target"
+    fi
+}
+
 handle_agent() {
     agent=$1
     config_dir=$2
@@ -151,10 +161,22 @@ handle_agent() {
     fi
     for skill in $SKILLS; do
         target="$skills_dir/$skill"
+        legacy=''
+        case "$skill" in
+            pumba-local-first) legacy=pumba-projectsetup ;;
+            pumba-hosted-only) legacy=pumba-projectsetup-ai ;;
+        esac
         if [ "$MODE" = uninstall ]; then
             uninstall_skill "$agent" "$skill" "$target"
+            if [ -n "$legacy" ]; then
+                handle_legacy "$agent" "$legacy" "$skills_dir/$legacy"
+            fi
         else
+            previous_conflicts=$CONFLICTS
             install_skill "$agent" "$skill" "$target"
+            if [ -n "$legacy" ] && [ "$CONFLICTS" -eq "$previous_conflicts" ]; then
+                handle_legacy "$agent" "$legacy" "$skills_dir/$legacy"
+            fi
         fi
     done
 }

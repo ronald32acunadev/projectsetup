@@ -3,7 +3,7 @@ Set-StrictMode -Version Latest
 
 $Marker = '<!-- managed-by: projectsetup/scripts/install_skills.sh -->'
 $Usage = 'Usage: powershell -ExecutionPolicy Bypass -File scripts\install_skills.ps1 [-DryRun] [-Uninstall]'
-$Skills = @('pumba-projectsetup', 'pumba-projectsetup-ai', 'pumba-update-readme')
+$Skills = @('pumba-local-first', 'pumba-hosted-only', 'pumba-update-readme', 'pumba-doctor', 'pumba-git', 'pumba-review', 'pumba-release')
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 $DryRun = $false
@@ -169,6 +169,25 @@ function Uninstall-Skill {
     Write-Report -Label 'removed' -Message $message
 }
 
+function Invoke-LegacySkill {
+    param(
+        [string]$Agent,
+        [string]$Skill,
+        [string]$Target
+    )
+    $skillFile = Join-Path $Target 'SKILL.md'
+    if ((Test-PathExists -Path $skillFile) -or
+        ((Test-PathExists -Path $Target) -and -not (Test-Path -LiteralPath $Target -PathType Container))) {
+        Uninstall-Skill -Agent $Agent -Skill $Skill -Target $Target
+    }
+    elseif (Test-PathExists -Path $Target) {
+        $item = Get-Item -LiteralPath $Target -Force
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+            Uninstall-Skill -Agent $Agent -Skill $Skill -Target $Target
+        }
+    }
+}
+
 function Invoke-Agent {
     param(
         [string]$Agent,
@@ -181,11 +200,23 @@ function Invoke-Agent {
     }
     foreach ($skill in $Skills) {
         $target = Join-Path $SkillsDir $skill
+        $legacy = switch ($skill) {
+            'pumba-local-first' { 'pumba-projectsetup' }
+            'pumba-hosted-only' { 'pumba-projectsetup-ai' }
+            default { '' }
+        }
         if ($Mode -eq 'uninstall') {
             Uninstall-Skill -Agent $Agent -Skill $skill -Target $target
+            if ($legacy) {
+                Invoke-LegacySkill -Agent $Agent -Skill $legacy -Target (Join-Path $SkillsDir $legacy)
+            }
         }
         else {
+            $previousConflicts = $script:Conflicts
             Install-Skill -Agent $Agent -Skill $skill -Target $target
+            if ($legacy -and $script:Conflicts -eq $previousConflicts) {
+                Invoke-LegacySkill -Agent $Agent -Skill $legacy -Target (Join-Path $SkillsDir $legacy)
+            }
         }
     }
 }
