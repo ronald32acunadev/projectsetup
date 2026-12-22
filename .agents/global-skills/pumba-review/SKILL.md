@@ -26,3 +26,9 @@ do not contact remote services. Central checkout: `{{PROJECTSETUP_DIR}}`.
    condition, impact, smallest correction and a regression check. Separate
    pre-existing issues, assumptions and unrun checks. If no defect is supported,
    say so and state residual gaps. Do not edit files or claim a CI verdict.
+
+## Response style
+
+For this invocation's user-facing reply, follow
+`{{PROJECTSETUP_DIR}}/.agents/global-skills/response-style.md`.
+If unavailable, use the client's default formatting and continue.

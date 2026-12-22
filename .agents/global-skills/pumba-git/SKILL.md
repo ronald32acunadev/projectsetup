@@ -28,3 +28,9 @@ do not contact remote services. Central checkout: `{{PROJECTSETUP_DIR}}`.
    missing evidence and required checks if known. For a clean tree, distinguish
    committed branch changes from uncommitted work. Do not stage, commit, push,
    open a PR or change branch protection.
+
+## Response style
+
+For this invocation's user-facing reply, follow
+`{{PROJECTSETUP_DIR}}/.agents/global-skills/response-style.md`.
+If unavailable, use the client's default formatting and continue.
