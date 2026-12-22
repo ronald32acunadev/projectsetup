@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/pumba-logo.jpg" alt="Pumba orange boar logo" width="120">
+
 # projectsetup
 
 **Seven skills for AI coding agents: plan first, choose local-first or hosted-only coding, and verify each change.**
