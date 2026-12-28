@@ -23,8 +23,8 @@ Before drafting or editing any section of `README.md`, inspect the repository's 
 Never dump an 18-section boilerplate template. Pick the blueprint that matches what the repository actually ships:
 
 ### A. CLI & Desktop Application (e.g., `llm-tuner`)
-1. **Title, Language Switcher & Badges**: `# <Name>`, `[English](README.md) · [Español](README.es.md)` (if multilingual), npm/version/license/runtime badges.
-2. **Value Proposition (Lead Paragraph)**: 1–2 paragraphs stating what the tool does, how it works deterministically/architecturally, and what problem it solves.
+1. **Centered Hero (Title, Badges & Quick-Nav Bar)**: `<a id="top"></a>`, transparent mark/optional wordmark, `# <Name>` with `>_` / `>_•` heading SVG, single-line tagline (~80–95 chars), 4 vibrant `for-the-badge` badges (`labelColor=1F2937`, alternating primary/secondary brand colors), and one `&bull;`-separated quick-nav bar (including the companion language link if multilingual).
+2. **Value Proposition (Lead Paragraph + Top-Fold Alert)**: 1–2 concise sentences stating what the tool does and what problem it solves, followed by a primary `[!IMPORTANT]` or `[!NOTE]` alert when a key operational caveat exists.
 3. **Table of Contents**: Anchored links to major sections.
 4. **Key Features**: Concise bullet points grounded in real modules.
 5. **How It Works / Core Concepts**: Step-by-step lifecycle or profiles/modes table.
@@ -36,8 +36,8 @@ Never dump an 18-section boilerplate template. Pick the blueprint that matches w
    - **CLI Options & Flags Reference Table** (`Flag | Description | Default`).
 8. **Architecture & Storage Paths**: Directory tree of real folders (`src/`, `electron/`, `test/`), config/preset file paths per OS (Windows, macOS, Linux).
 9. **Development & Testing**: Exact test and run commands from the manifest (`npm test`, `npm start`).
-10. **Troubleshooting & Platform Notes**: Verified edge cases and platform behavior.
-11. **License**: License type and link to `LICENSE`.
+10. **Troubleshooting & Platform Notes**: Verified edge cases and platform behavior formatted as a 3-column `Symptom | Cause | Resolution` GFM table.
+11. **License & Footer**: License type and link to `LICENSE`, followed by the centered footer mark (`width="44"`) when a tracked brand mark exists.
 
 ### B. Library / SDK / Package
 1. **Title & Badges**
@@ -71,7 +71,7 @@ Never dump an 18-section boilerplate template. Pick the blueprint that matches w
 
 Apply these principles from `cognitive-doc-design`:
 - **Lead with the outcome**: Open with what the project does and who it helps in the first 3 lines.
-- **Recognition over recall**: Use Markdown tables for CLI flags, profiles, environment variables, and platform support instead of dense paragraphs.
+- **Recognition over recall**: Use Markdown tables for CLI flags, profiles, environment variables, platform support, and Troubleshooting (`Symptom | Cause | Resolution`) instead of dense paragraphs or long bullet walls.
 - **Copy-paste ready commands**: Always include language tags (`bash`, `json`, `javascript`) on fenced code blocks and use real binary/script names from the manifest.
 - **Zero dead sections**: Omit sections that do not apply (e.g., do not include "Deployment" or "Database" in a local CLI tool).
 

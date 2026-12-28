@@ -4,7 +4,7 @@ description: "Use when creating, auditing, or updating a project README.md or tr
 license: MIT
 metadata:
   author: ronald32acunadev
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## Activation Contract
@@ -47,9 +47,9 @@ Load this skill when the user invokes `/update-readme` (or `$update-readme`) or 
 1. **Extract Codebase Ground Truth**: Read the root manifest and the CLI/entrypoint/router/help source files wired in `bin`/`main` per [`references/archetypes-and-checklists.md`](./references/archetypes-and-checklists.md).
 2. **Read & Audit All `README*.md` Files**: List `README*` at the root, read the contents of `README.md` and every `README.<lang>.md`, and compare each file's H1 title and sections against the manifest via Decision Gate 1.
 3. **Select Archetype**: Pick the blueprint from Decision Gate 2 and read [`references/archetypes-and-checklists.md`](./references/archetypes-and-checklists.md) for section order and cognitive-load formatting.
-4. **Detect Logo & Colors**: Find the project's logo and theme colors in tracked files per [`references/visual-format.md`](./references/visual-format.md). If none exist, use no logo and neutral defaults; never invent either.
-5. **Draft & Synchronize**: Write `README.md` in English using the house layout in [`references/visual-format.md`](./references/visual-format.md) (centered header, Mermaid diagram, alerts), and synchronize any companion `README.<lang>.md`.
-6. **Verify**: Confirm every documented command, flag, local file link, image path, and anchor exists in the repository with zero placeholders, that each Mermaid block parses, and run the checklist in [`references/best-practices.md`](./references/best-practices.md).
+4. **Detect Brand Assets & Colors**: Find tracked icons, wordmarks, `>_` / `>_•` heading SVGs, and vibrant theme colors in tracked files per [`references/visual-format.md`](./references/visual-format.md). Derive missing brand SVGs strictly from existing tracked assets/colors only when requested or approved by the user; otherwise omit missing images and use neutral defaults.
+5. **Draft & Synchronize**: Write `README.md` in English using the house layout in [`references/visual-format.md`](./references/visual-format.md) (top anchor, centered hero with transparent mark/wordmark, `>_` / `>_•` heading SVGs, 4 vibrant `for-the-badge` badges on `labelColor=1F2937`, single `&bull;` quick-nav bar, top-fold alert, mini-icon dividers, back-to-top links, Mermaid diagram, tabular troubleshooting, and centered footer mark), and synchronize any companion `README.<lang>.md`.
+6. **Verify**: Confirm every documented command, flag, local file link, image path, `#top` link, and heading anchor exists in the repository with zero placeholders, that each Mermaid block parses, and run the checklist in [`references/best-practices.md`](./references/best-practices.md).
 
 ## Output Contract
 
@@ -67,5 +67,5 @@ Return:
 ## References
 
 - [`references/archetypes-and-checklists.md`](./references/archetypes-and-checklists.md) — Ecosystem extraction matrix, archetype blueprints, cognitive-load rules, and anti-rationalization table.
-- [`references/visual-format.md`](./references/visual-format.md) — House visual format: centered header, logo and color detection, Mermaid theming, badges, alerts.
+- [`references/visual-format.md`](./references/visual-format.md) — House visual format: top anchor, centered hero, brand asset & color detection, `for-the-badge` shields, quick-nav bar, icon dividers, back-to-top links, Mermaid theming, alerts, and footer mark.
 - [`references/best-practices.md`](./references/best-practices.md) — Sourced README best-practices checklist (GitHub Docs, Standard Readme, Make a README).
