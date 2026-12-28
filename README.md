@@ -164,7 +164,8 @@ On PowerShell use `-DryRun -Uninstall`, then `-Uninstall`. Other files remain.
 | Reference | Defines |
 | :--- | :--- |
 | [`archetypes-and-checklists.md`](.agents/skills/update-readme/references/archetypes-and-checklists.md) | Which sections a README has, per project type. |
-| [`visual-format.md`](.agents/skills/update-readme/references/visual-format.md) | How it looks: centered header, the project's logo and colors when tracked files define them, Mermaid diagrams, alerts. |
+| [`visual-format.md`](.agents/skills/update-readme/references/visual-format.md) | House visual style: `#top` anchor, centered hero (mark, wordmark, 4 `for-the-badge` pills on `#1F2937`, `&bull;` nav bar), `>_` / `>_•` heading SVGs, icon dividers, back-to-top links, Mermaid theming, alerts, and footer mark. |
+| [`best-practices.md`](.agents/skills/update-readme/references/best-practices.md) | Sourced README verification checklist (GitHub Docs, Standard Readme, Make a README). |
 
 ## <img src="docs/assets/pumba-heading.svg" alt="" width="32">Core rules and workflow
 
